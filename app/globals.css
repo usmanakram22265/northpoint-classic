@@ -11,6 +11,10 @@
     /* In-page jumps settle under the sticky header. */
     scroll-padding-block-start: calc(var(--size-header) + var(--space-5));
     background-color: var(--color-bg);
+    /* Nothing may widen the page: on phones it must never pan sideways and
+       show blank edges, whatever a third-party widget injects. */
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -124,23 +128,12 @@
     padding-block: var(--space-6);
   }
 
-  /* Phones: where the booking bar is always on screen (no scroll-driven
-     motion, or reduced motion), keep the hero's own buttons clear of it. */
+  /* Phones and tablets: the hero takes about two thirds of the screen. It
+     still grows to fit its content on short or narrow screens. The booking
+     bar is off screen while the hero is in view, so nothing needs clearing. */
   @media (max-width: 1023px) {
     .hero-screen {
-      /* Phones and tablets: the hero takes about two thirds of the screen, so
-         the next section peeks in and invites a scroll. It still grows to fit
-         its content on short or narrow screens. */
       min-height: 62svh;
-      padding-block-end: calc(var(--space-6) + var(--size-bar));
-    }
-  }
-
-  @supports (animation-timeline: scroll()) {
-    @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-      .hero-screen {
-        padding-block-end: var(--space-6);
-      }
     }
   }
 
@@ -165,27 +158,6 @@
   @media (min-width: 1024px) {
     .first-screen > .hero-screen {
       padding-block: var(--space-5);
-    }
-  }
-
-  /* Phones where the booking bar is always on screen: the strip sits just
-     above the bar, so the bar never covers it. */
-  @media (max-width: 1023px) {
-    .first-screen {
-      min-height: calc(100svh - var(--size-header) - var(--size-bar));
-    }
-
-    .first-screen > .hero-screen {
-      padding-block-end: var(--space-6);
-    }
-  }
-
-  /* Phones where the bar waits off screen until the hero scrolls away. */
-  @supports (animation-timeline: view()) {
-    @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-      .first-screen {
-        min-height: calc(100svh - var(--size-header));
-      }
     }
   }
 
@@ -416,10 +388,13 @@
     content: counter(temp) "\00B0";
   }
 
-  /* Reviews: one row of equal cards that drifts sideways, edge to edge. Two
-     identical tracks make the loop seamless; the second is hidden from
-     assistive tech and inert. Hover, keyboard focus and the pause button
-     stop it; reduced motion turns it into a still row you scroll by hand. */
+  /* Reviews: one row of equal cards that drifts sideways, edge to edge.
+     ONE moving track holds two identical lists (the second hidden from
+     assistive tech and inert), so the two halves can never drift apart, and
+     moving it by exactly half loops without a seam. Each card has a fixed
+     width: WebKit otherwise sizes the track from the cards' unwrapped text
+     and runs long blank stretches. Hover (mouse) and keyboard focus pause
+     it; touch never does. Reduced motion: a still row you scroll by hand. */
   .review-frame {
     position: relative;
     border-radius: var(--radius-sm);
@@ -433,9 +408,7 @@
   .review-viewport {
     --marquee-gap: var(--space-4);
     --fade-edge: var(--space-6); /* narrow fades: cards read in full as they pass */
-    display: flex;
-    align-items: stretch;
-    gap: var(--marquee-gap);
+    container-type: inline-size;
     overflow: hidden;
     padding-block: var(--space-2) var(--space-4); /* room for the card shadows */
   }
@@ -446,15 +419,26 @@
     }
   }
 
-  /* Moving strips fade out at both ends (the mask reads alpha only). */
-  .fade-edges {
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-mask) var(--fade-edge),
-      var(--color-mask) calc(100% - var(--fade-edge)),
-      transparent
-    );
+  /* Moving strips fade out at both ends (the mask reads alpha only). Mouse
+     and trackpad screens only: on phones a mask over a wide moving layer can
+     flicker or drop out, so the strips simply run to the screen edge. */
+  @media (hover: hover) and (pointer: fine) {
+    .fade-edges {
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent,
+        var(--color-mask) var(--fade-edge),
+        var(--color-mask) calc(100% - var(--fade-edge)),
+        transparent
+      );
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        var(--color-mask) var(--fade-edge),
+        var(--color-mask) calc(100% - var(--fade-edge)),
+        transparent
+      );
+    }
   }
 
   .review-viewport:focus-visible {
@@ -463,21 +447,27 @@
 
   .review-track {
     display: flex;
-    flex-shrink: 0;
-    align-items: stretch;
-    gap: var(--marquee-gap);
-    min-width: 100%;
+    inline-size: max-content;
+    will-change: transform; /* its own steady layer while it moves */
     animation: marquee var(--dur-review-marquee) linear infinite;
   }
 
-  .review-track > li {
+  .review-list {
     display: flex;
-    flex: 0 0 var(--width-review);
+    flex: none;
+    align-items: stretch;
+    gap: var(--marquee-gap);
+    padding-inline-end: var(--marquee-gap);
+    min-inline-size: 100cqi;
   }
 
-  /* Stops for keyboard focus and for a finger held on the row. */
-  .review-viewport:focus-within .review-track,
-  .review-viewport:active .review-track {
+  .review-list > li {
+    display: flex;
+    flex: none;
+    inline-size: var(--width-review);
+  }
+
+  .review-viewport:focus-visible .review-track {
     animation-play-state: paused;
   }
 
@@ -497,28 +487,32 @@
     animation-duration: calc(var(--dur-drift) * 1.6);
   }
 
-  /* Places strip: two identical tracks slide sideways; the second is hidden
-     from assistive tech and inert. Hover or a finger held on it pauses it. */
+  /* Places strip: ONE moving track holding two identical lists (the second
+     hidden from assistive tech and inert), moved by exactly half. Each list
+     is at least as wide as the strip, so wide screens never show a gap.
+     A mouse hovering pauses it; touch never does. */
   .marquee {
     --marquee-gap: var(--space-6);
     --fade-edge: 10%;
-    display: flex;
-    gap: var(--marquee-gap);
+    container-type: inline-size;
     overflow: hidden;
   }
 
   .marquee-track {
     display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: var(--marquee-gap);
-    min-width: 100%;
-    justify-content: space-around;
+    inline-size: max-content;
+    will-change: transform; /* its own steady layer while it moves */
     animation: marquee var(--dur-marquee) linear infinite;
   }
 
-  .marquee:active .marquee-track {
-    animation-play-state: paused;
+  .marquee-list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--marquee-gap);
+    padding-inline-end: var(--marquee-gap);
+    min-inline-size: 100cqi;
   }
 
   /* Right-to-left pages: the strips run the other way. */
@@ -766,13 +760,6 @@
       --parallax-shift: var(--parallax-travel);
       --parallax-scale: 1;
     }
-
-    /* The phone booking bar slides in once the hero's own buttons scroll away. */
-    .mobile-bar {
-      animation: bar-in linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px var(--bar-reveal);
-    }
   }
 }
 
@@ -818,15 +805,6 @@
   }
 }
 
-@keyframes bar-in {
-  from {
-    transform: translate3d(0, calc(130% + var(--chat-lift, 0px)), 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @keyframes drift {
   from {
     transform: translateX(calc(var(--drift) * -1));
@@ -836,15 +814,16 @@
   }
 }
 
+/* The track holds two identical lists, so half its width is one full loop. */
 @keyframes marquee {
   to {
-    transform: translate3d(calc(-100% - var(--marquee-gap)), 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @keyframes marquee-rtl {
   to {
-    transform: translate3d(calc(100% + var(--marquee-gap)), 0, 0);
+    transform: translate3d(50%, 0, 0);
   }
 }
 
@@ -934,29 +913,30 @@
     }
   }
 
-  /* Ambient motion stops: lines sit still, the places strip wraps instead,
-     and the reviews become a still row you scroll sideways. */
+  /* Ambient motion stops: lines sit still, and both strips become still
+     rows you scroll sideways. */
   .drift,
   .marquee-track,
   .review-track {
     animation: none !important;
   }
 
-  .marquee {
-    flex-wrap: wrap;
-  }
-
   .fade-edges {
+    -webkit-mask-image: none;
     mask-image: none;
   }
 
-  .marquee-track {
-    flex-wrap: wrap;
+  /* The places strip stays one line tall and scrolls by hand, like the reviews. */
+  .marquee {
+    overflow-x: auto;
+  }
+
+  .marquee-list {
     justify-content: flex-start;
   }
 
-  .marquee-track[aria-hidden="true"],
-  .review-track[aria-hidden="true"] {
+  .marquee-list[aria-hidden="true"],
+  .review-list[aria-hidden="true"] {
     display: none;
   }
 
@@ -967,7 +947,7 @@
     padding-inline: var(--space-gutter);
   }
 
-  .review-track > li {
+  .review-list > li {
     scroll-snap-align: start;
   }
 
@@ -1226,21 +1206,71 @@ details[open] .faq-plus {
 }
 
 /*
- * GHL chat bubble (components/integrations/ChatWidget.tsx). On phones and
- * tablets it would sit on the booking bar's Call button, so while the widget
- * is on the page the bar moves up past the bubble plus 16px, and the footer's
- * bottom padding grows to match. The widget itself is not restyled.
+ * Phone booking bar (components/layout/MobileBar.tsx). It waits below the
+ * screen and slides up once the page has scrolled past --bar-reveal (a
+ * sentinel leaves the screen), and slides away while the on-screen keyboard
+ * is open; MobileBarController sets data-shown. A plain show or hide, not
+ * tied to each scroll frame, so iPhone momentum scrolling and toolbar changes
+ * cannot make it lag or jump.
+ */
+.mobile-bar {
+  transform: translate3d(0, 130%, 0);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.mobile-bar[data-shown] {
+  transform: none;
+}
+
+.bar-sentinel {
+  position: absolute;
+  inset-block-start: var(--bar-reveal);
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+
+/*
+ * GHL chat bubble (components/integrations/ChatWidget.tsx): GHL draws it
+ * 20px in from the bottom and end edges. On phones and tablets the booking
+ * bar stays at the bottom and leaves an empty slot at its end for it, and
+ * Call becomes a round icon, so the bubble never covers Book or Call and the
+ * GHL greeting opens above the bar. The slot is reserved from the first paint
+ * (by the widget component's `data-chat-bubble` marker), so nothing moves
+ * when the widget loads. The widget itself is not restyled.
  */
 @media (max-width: 1023px) {
-  body:has(chat-widget) {
-    --chat-lift: calc(var(--chat-bubble-offset) + var(--size-chat-bubble) + var(--space-4));
+  body:has([data-chat-bubble]) .bar-row {
+    padding-inline-end: calc(var(--chat-bubble-offset) + var(--size-chat-bubble) + var(--space-3));
   }
 
-  body:has(chat-widget) .mobile-bar {
-    inset-block-end: var(--chat-lift);
+  body:has([data-chat-bubble]) .bar-call {
+    flex: none;
+    inline-size: var(--size-tap);
+    padding-inline: 0;
   }
 
-  body:has(chat-widget) > footer {
-    padding-block-end: calc(var(--size-bar) + var(--chat-lift));
+  body:has([data-chat-bubble]) .bar-call-label {
+    display: none;
+  }
+}
+
+/* Narrow phones with the bubble slot: Book keeps its label on one line by
+   dropping its icon (under 375px) and, under 360px, the bar leaves Call to
+   the header's phone link. */
+@media (max-width: 374px) {
+  body:has([data-chat-bubble]) .bar-book {
+    padding-inline: var(--space-3);
+  }
+
+  body:has([data-chat-bubble]) .bar-book-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  body:has([data-chat-bubble]) .bar-call {
+    display: none;
   }
 }

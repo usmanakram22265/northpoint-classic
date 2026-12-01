@@ -47,7 +47,7 @@ export function Footer() {
   const f = shared.footer;
   const year = 2026;
   return (
-    <footer className="on-dark border-t border-on-band-line bg-band pb-bar lg:border-0 lg:pb-0">
+    <footer className="on-dark border-t border-on-band-line bg-band pb-[calc(var(--size-bar)+env(safe-area-inset-bottom))] lg:border-0 lg:pb-0">
       <FooterCollapse />
       <div className="shell grid gap-6 py-7 lg:grid-cols-[1.5fr_1fr_1.3fr_1fr] lg:gap-7 lg:py-8">
         {/* Name, address and phone exactly as on the business profile. */}

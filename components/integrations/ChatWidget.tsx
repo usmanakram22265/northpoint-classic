@@ -10,17 +10,24 @@ import { shared } from "@/content/shared";
  * keeps it to one script tag (by its src) across client-side route changes.
  * No id: GHL copies the script's id onto its own <chat-widget> element.
  * Not on the excluded paths (the review survey).
+ *
+ * The empty `data-chat-bubble` marker is in the server HTML, so the phone
+ * booking bar reserves the bubble's slot from the first paint and nothing
+ * moves when the widget arrives.
  */
 export function ChatWidget() {
   const pathname = usePathname();
   const chat = shared.ghl.chat;
   if ((chat.excludePaths as readonly string[]).includes(pathname)) return null;
   return (
-    <Script
-      src={chat.script}
-      strategy="lazyOnload"
-      data-resources-url={chat.resourcesUrl}
-      data-widget-id={chat.widgetId}
-    />
+    <>
+      <span data-chat-bubble hidden />
+      <Script
+        src={chat.script}
+        strategy="lazyOnload"
+        data-resources-url={chat.resourcesUrl}
+        data-widget-id={chat.widgetId}
+      />
+    </>
   );
 }

@@ -75,7 +75,7 @@ export function QuickAnswer({ block }: { block: AnswerBlock }) {
           href={telHref}
           data-track="phone-click"
           data-track-location="quick-answer"
-          className="link inline-flex min-h-tap items-center text-on-color lining-nums tabular-nums sm:min-h-0"
+          className="link inline-flex min-h-tap items-center text-on-color lining-nums tabular-nums lg:min-h-0"
         >
           <span className="link-text">{business.phone.display}</span>
         </a>

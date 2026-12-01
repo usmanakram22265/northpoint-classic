@@ -225,10 +225,11 @@ function ReviewCard({ review }: { review: Review }) {
 /**
  * The rating leads (large number, stars lighting in turn) beside the
  * heading. Under it, edge to edge, one row of compact review cards drifts
- * slowly and evenly sideways (`.review-track` in globals.css): two identical
- * tracks make a seamless loop, the copy is hidden and inert. Hover, keyboard
- * focus (the row is a focusable region) and a finger held on it stop it;
- * under reduced motion it is a still row you scroll sideways.
+ * slowly and evenly sideways (`.review-track` in globals.css): one moving
+ * track holds two identical lists for a seamless loop, the copy is hidden and
+ * inert. A mouse hovering or keyboard focus (the row is a focusable region)
+ * pauses it, touch never does; under reduced motion it is a still row you
+ * scroll sideways.
  */
 function Reviews({ block }: Props<ReviewsBlock>) {
   const reviews = block.reviewIds.map(getReview);
@@ -244,7 +245,7 @@ function Reviews({ block }: Props<ReviewsBlock>) {
       tone={block.tone}
       className="bg-reviews-glow"
       after={
-        <div className="mt-5 lg:mt-7" data-reveal style={stagger(2)}>
+        <div className="mt-5 lg:mt-7">
           <div className="review-frame">
             <div
               role="region"
@@ -252,10 +253,12 @@ function Reviews({ block }: Props<ReviewsBlock>) {
               tabIndex={0}
               className="review-viewport fade-edges"
             >
-              <ul className="review-track">{cards}</ul>
-              <ul className="review-track" aria-hidden inert>
-                {cards}
-              </ul>
+              <div className="review-track">
+                <ul className="review-list">{cards}</ul>
+                <ul className="review-list" aria-hidden inert>
+                  {cards}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
