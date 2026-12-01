@@ -36,7 +36,7 @@ export const shared = {
 
   faqHelp: {
     heading: "Still not sure?",
-    line: `Talk it through with ${b.owner.firstName}, the owner, or book and we call you back the same business day.`,
+    line: `Talk it through with ${b.owner.firstName}, the owner, or book a visit and our office will call to set a time.`,
   },
 
   areas: {

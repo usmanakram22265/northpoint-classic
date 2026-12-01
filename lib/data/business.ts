@@ -226,7 +226,7 @@ export const business = {
     {
       slug: "ac-repair",
       name: "AC repair",
-      cardLine: "Not cooling, leaking or making noise. Diagnosed and fixed, often the same day.",
+      cardLine: "Not cooling, leaking or making noise. We find the cause, not just the symptom.",
       card: "cardAcRepair",
     },
     {
@@ -280,14 +280,14 @@ export const business = {
       firstName: "Denise",
       town: "Houston",
       service: "ac-repair",
-      text: "Our upstairs unit quit on a Saturday in July. The technician was here by two o'clock, showed me the swollen capacitor, and had it running in under an hour. The bill matched the quote he gave before he started.",
+      text: "Our upstairs unit quit on a Saturday in July. The technician showed me the swollen capacitor before he touched anything and told me what it would cost. The bill matched the quote to the dollar.",
     },
     {
       id: 2,
       firstName: "Mark",
       town: "Houston",
       service: "ac-repair",
-      text: "We called for a second opinion after another company said we needed a whole new system. Northpoint found a failed fan motor, replaced it the same day, and the AC has run fine since.",
+      text: "We called for a second opinion after another company said we needed a whole new system. Northpoint found a failed fan motor, replaced it, and the AC has run fine since. Honest people.",
     },
     {
       id: 3,

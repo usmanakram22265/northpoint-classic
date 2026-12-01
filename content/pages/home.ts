@@ -5,7 +5,7 @@ const c = b.city;
 
 export const homeMeta = {
   title: `${b.name} | Heating and AC repair in ${c}`,
-  description: `${b.tagline}. AC repair, heating repair, installs and maintenance across ${c}. Book an appointment online in about a minute; we call back the same business day.`,
+  description: `${b.tagline}. AC repair, heating repair, new systems and maintenance across ${c}, with a written estimate before any work starts.`,
 };
 
 /**
@@ -16,9 +16,9 @@ export const homeBlocks: Block[] = [
   {
     type: "hero",
     id: "top",
-    h1: `${c} AC repair, booked`,
-    accent: "in a minute.",
-    lead: "Tell us what your AC is doing. We call back the same business day to set a time.",
+    h1: `${c} AC and heating,`,
+    accent: "done right.",
+    lead: `Family-owned since ${b.founded}. We find the real problem and put the price in writing before we start.`,
     image: "heroHome",
   },
   { type: "marquee", id: "places", label: "Neighborhoods and towns we serve" },
@@ -27,7 +27,7 @@ export const homeBlocks: Block[] = [
     id: "services",
     tone: "band",
     heading: "What can we fix or install?",
-    intro: "Eight services, all for homes.",
+    intro: "Heating and cooling for homes, from a single repair to a new system.",
     bookingLine: "Not sure which one you need?",
     bookingDetail: "Tell us what the system is doing and we will work it out.",
   },
@@ -35,31 +35,31 @@ export const homeBlocks: Block[] = [
     type: "steps",
     id: "how-it-works",
     tone: "page",
-    heading: "How does booking work?",
+    heading: "What happens when you book?",
     intro:
-      "Four steps from the form to a comfortable house. You see the estimate before the last one.",
+      "From your first call to a comfortable house. You see the price in writing before any work starts.",
     steps: [
       {
-        title: "Send the form",
-        body: "Your name, email, phone and a line about what the system is doing.",
+        title: "Book your visit",
+        body: "Use the form or call us, and tell us what the system is doing.",
         image: "stepHotUnit",
-        when: "About a minute",
+        when: "Online or by phone",
       },
       {
-        title: "We call you back",
-        body: "Someone from our office calls to agree a visit time that suits you.",
+        title: "We set a time",
+        body: "Our office calls to agree a visit time that suits you.",
         image: "stepTools",
-        when: "Same business day",
+        when: "Before the visit",
       },
       {
-        title: "You get it in writing",
-        body: "A technician finds the cause and writes down what it takes to fix it.",
+        title: "We find the problem",
+        body: "A certified technician finds the cause, shows you, and writes down the price to fix it.",
         image: "stepEstimate",
         when: "On the visit",
       },
       {
-        title: "We do the work",
-        body: "We fix it, then test the system with you before we leave.",
+        title: "We fix it right",
+        body: "We do the work, test the system with you and clean up before we leave.",
         image: "stepWork",
         when: "Once you approve",
       },
@@ -79,7 +79,7 @@ export const homeBlocks: Block[] = [
     tone: "page",
     eyebrow: "From the owner",
     heading: `Why do ${c} homeowners choose ${b.shortName}?`,
-    quote: `We have looked after ${c} homes since ${b.founded}, and we are still a family business. You get the estimate in writing before a single part is replaced.`,
+    quote: `We have looked after ${c} homes since ${b.founded}, and we are still a family business. We treat every house like our own, and you get the price in writing before a single part is replaced.`,
     list: [`Family-owned since ${b.founded}`, ...b.certifications],
     signoff: `${b.owner.name}, ${b.owner.role.toLowerCase()}`,
     image: "owner",
@@ -87,8 +87,8 @@ export const homeBlocks: Block[] = [
   {
     type: "band",
     id: "season",
-    heading: "Same-day AC repair when the heat won't wait.",
-    body: `Book before ${b.sameDay.cutoff} on a ${b.sameDay.when} and a technician comes out the same day. After hours, call the ${b.emergency.label}.`,
+    heading: `${c} summers are hard on an AC.`,
+    body: `A yearly tune-up catches worn parts before the hot months. If it quits anyway, the ${b.emergency.label} is always answered.`,
     image: "bandOutdoorUnit",
   },
   {
@@ -96,7 +96,7 @@ export const homeBlocks: Block[] = [
     id: "areas",
     tone: "subtle",
     heading: `Which parts of ${c} do we cover?`,
-    intro: `All of ${c} and the towns around it. Same technicians and the same booking, wherever you are.`,
+    intro: `All of ${c} and the towns around it, with the same certified technicians and written prices wherever you live.`,
   },
   {
     type: "answer",
@@ -116,15 +116,19 @@ export const homeBlocks: Block[] = [
     items: [
       {
         q: "What happens after I book?",
-        a: "Someone from our office calls you the same business day to agree a time that suits you. Nothing is fixed until you have spoken to us.",
+        a: "Our office calls you the same business day to agree a visit time that suits you. Nothing is set until you have spoken to us.",
       },
       {
-        q: "How quickly can a technician come?",
+        q: "When can a technician come out?",
         a: `Book or call before ${b.sameDay.cutoff} on a ${b.sameDay.when} and we come out the same day. Outside office hours, the ${b.emergency.label} is answered by ${b.emergency.answeredBy}.`,
       },
       {
         q: "Will I know the cost before work starts?",
         a: "Yes. The technician explains what is wrong and gives you a written estimate before any work starts. You decide after that.",
+      },
+      {
+        q: "Should I repair my AC or replace it?",
+        a: "It depends on the age of the system, what the repair costs and how often it has needed one. If replacing makes more sense, the technician explains why and puts both prices in writing. The choice is yours.",
       },
       {
         q: "Are you insured?",
@@ -144,6 +148,6 @@ export const homeBlocks: Block[] = [
     type: "book",
     id: "book",
     heading: "Ready to book your visit?",
-    line: `${b.estimate.callbackPromise}. ${b.estimate.promise}.`,
+    line: `${b.estimate.promise}, and a ${b.warranty.repairYears}-year warranty on repairs.`,
   },
 ];

@@ -12,7 +12,7 @@ export type Step = {
   title: string;
   body: string;
   image?: ImageKey;
-  /** When this step happens, in a few words ("About a minute"). */
+  /** When this step happens, in a few words ("On the visit"). */
   when?: string;
 };
 
