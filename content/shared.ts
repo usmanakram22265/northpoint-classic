@@ -89,6 +89,15 @@ export const shared = {
     sampleNote: "Sample reviews for this demo.",
   },
 
+  /**
+   * Google's "write a review" box for this business. /google-review redirects
+   * here, so GHL can link to a URL with no "=" in it.
+   */
+  googleReview: {
+    placeId: "ChIJg6KxS3LQQIYRojXRYlc39pM",
+    writeUrl: "https://search.google.com/local/writereview?placeid=",
+  },
+
   /** The booking sheet on the home page (the Website Form embed inside). */
   dialog: {
     label: "Book appointment",
@@ -124,7 +133,7 @@ export const shared = {
       script: "https://widgets.leadconnectorhq.com/loader.js",
       resourcesUrl: "https://widgets.leadconnectorhq.com/chat-widget/loader.js",
       widgetId: "6b070b40109c42556ce94c7d",
-      excludePaths: ["/review"],
+      excludePaths: ["/review", "/google-review"],
     },
   },
 
